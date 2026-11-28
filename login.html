@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in · WasteLess</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body>
+  <div class="login-page">
+
+    <!-- ========== LEFT: brand panel (hidden on phones) ========== -->
+    <section class="brand-panel">
+      <div class="brand-logo">
+        <img src="logo-icon.png" alt="" />
+        <span><span class="logo-waste">Waste</span><span class="logo-less">Less</span></span>
+      </div>
+
+      <div class="brand-message">
+        <h1>Every dose counts.</h1>
+        <p>Track open vaccine vials, group appointments into vial-sized batches, and reach more children with less waste.</p>
+      </div>
+
+      <div class="brand-stats">
+        <div><strong>31.5 pts</strong><span>less vaccine wastage</span></div>
+        <div><strong>620</strong><span>more children immunized</span></div>
+        <div><strong>$2,479</strong><span>saved on vaccines</span></div>
+      </div>
+      <p class="brand-note">Figures from a 100-clinic simulation.</p>
+    </section>
+
+    <!-- ========== RIGHT: login form ========== -->
+    <section class="form-panel">
+      <div class="form-box">
+
+        <!-- Small logo, only shown on phones -->
+        <div class="mobile-logo">
+          <img src="logo-icon.png" alt="" />
+          <span><span class="logo-waste">Waste</span><span class="logo-less">Less</span></span>
+        </div>
+
+        <h2>Welcome back</h2>
+        <p class="subtitle">Log in to manage your clinic's vaccine vials.</p>
+
+        <!-- novalidate: we check the fields ourselves in login.js -->
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="email">Email or staff ID</label>
+            <input type="text" id="email" placeholder="e.g. nurse@clinic.org" autocomplete="username" />
+            <p class="error" id="email-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="password" placeholder="Your password" autocomplete="current-password" />
+              <button type="button" class="show-btn" id="toggle-password" aria-label="Show password">👁</button>
+            </div>
+            <p class="error" id="password-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="clinic">Clinic</label>
+            <select id="clinic">
+              <option>Rural Clinic · Sub-Saharan Africa</option>
+              <option>Rural Clinic · South Asia</option>
+              <option>Urban Health Centre</option>
+            </select>
+          </div>
+
+          <label class="remember">
+            <input type="checkbox" id="remember" /> Remember me
+          </label>
+
+          <button type="submit" class="btn-primary">Log in</button>
+        </form>
+
+        <div class="divider"><span>or</span></div>
+
+        <button type="button" class="btn-outline" id="demo-btn">Try demo account</button>
+
+        <p class="demo-note">Demo login: any email and password work. Not real security.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>

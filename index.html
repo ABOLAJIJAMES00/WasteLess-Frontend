@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WasteLess Dashboard</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js draws our charts. It loads from the internet (a CDN). -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="sidebar">
+      <div class="logo">
+        <img src="logo-icon.png" alt="" class="logo-img" />
+        <!-- The name is real text, styled in the logo's two colours -->
+        <span class="logo-text"><span class="logo-waste">Waste</span><span class="logo-less">Less</span></span>
+      </div>
+
+      <div class="profile">
+        <!-- Filled in from the login by showUser() in script.js -->
+        <div class="avatar" id="user-initials">?</div>
+        <h3 id="user-name">Staff</h3>
+        <p id="clinic-name">Clinic</p>
+      </div>
+
+      <nav class="nav">
+        <!-- data-tab says which page each link opens -->
+        <a href="#" data-tab="home" class="active">🏠 Home</a>
+        <a href="#" data-tab="vials">🧪 Open Vials</a>
+        <a href="#" data-tab="cohorts">🗓️ Cohorts</a>
+        <a href="#" data-tab="settings">⚙️ Settings</a>
+      </nav>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="main" id="top">
+
+      <!-- Header -->
+      <header class="header">
+        <div>
+          <h1 id="page-title">Home</h1>
+          <p class="tagline">Less wastage, more immunized children</p>
+        </div>
+        <div class="header-actions">
+          <button class="bell" id="bell" title="Vials expiring soon">
+            🔔 <span class="badge" id="bell-count">0</span>
+          </button>
+          <button class="bell" id="logout" title="Log out">🚪</button>
+        </div>
+      </header>
+
+      <!-- Alert banner: shown only when a vial is close to expiring -->
+      <div class="alert hidden" id="alert-banner"></div>
+
+      <!-- Simulation settings form -->
+      <section class="card form-card" id="settings" data-page="settings">
+        <h2>Simulation settings</h2>
+        <form id="sim-form">
+          <label>Region
+            <select id="region_profile">
+              <option value="sub_saharan_rural_clinic">Sub-Saharan rural clinic</option>
+              <option value="south_asia_rural_clinic">South Asia rural clinic</option>
+              <option value="urban_clinic">Urban clinic</option>
+            </select>
+          </label>
+          <label>Vaccine
+            <select id="vaccine_type">
+              <option value="BCG">BCG (20 doses)</option>
+              <option value="Measles">Measles (10 doses)</option>
+            </select>
+          </label>
+          <label>Clinics
+            <input type="number" id="num_clinics" value="100" min="1" max="10000" />
+          </label>
+          <label>Patients / day
+            <input type="number" id="daily_expected_patients" value="35" min="1" />
+          </label>
+          <label>Open-vial limit (hours)
+            <input type="number" id="expiry_hours" value="6" min="1" step="0.5" />
+          </label>
+          <label>Cost per vial ($)
+            <input type="number" id="cost_per_vial_usd" value="4.5" min="0" step="0.1" />
+          </label>
+          <button type="submit" class="btn">Run simulation</button>
+        </form>
+      </section>
+
+      <!-- Stat cards -->
+      <section class="stats" id="impact" data-page="home">
+        <div class="stat-card highlight">
+          <div>
+            <p class="stat-label">Doses saved</p>
+            <p class="stat-value" id="doses-saved">–</p>
+            <p class="stat-sub" id="wastage-change">–</p>
+          </div>
+          <span class="stat-icon green">💉</span>
+        </div>
+        <div class="stat-card">
+          <div>
+            <p class="stat-label">Vials spared</p>
+            <p class="stat-value" id="vials-spared">–</p>
+            <p class="stat-sub" id="waste-kg">–</p>
+          </div>
+          <span class="stat-icon blue-dark">🧪</span>
+        </div>
+        <div class="stat-card">
+          <div>
+            <p class="stat-label">Money saved</p>
+            <p class="stat-value" id="savings">–</p>
+            <p class="stat-sub">on vaccine purchases</p>
+          </div>
+          <span class="stat-icon blue">💰</span>
+        </div>
+        <div class="stat-card">
+          <div>
+            <p class="stat-label">Extra children immunized</p>
+            <p class="stat-value" id="children">–</p>
+            <p class="stat-sub" id="clinic-count">–</p>
+          </div>
+          <span class="stat-icon mint">👶</span>
+        </div>
+      </section>
+
+      <!-- Charts row -->
+      <section class="charts">
+        <div class="card chart-card" data-page="cohorts">
+          <div class="card-head">
+            <h2>Cohort plan: booked vs expected arrivals</h2>
+            <span class="muted">Today</span>
+          </div>
+          <div class="chart-box"><canvas id="cohort-chart"></canvas></div>
+        </div>
+
+        <div class="card donut-card" data-page="home">
+          <h2>Vaccine wastage</h2>
+          <div class="chart-box small"><canvas id="wastage-chart"></canvas></div>
+          <div class="donut-stats">
+            <div><p class="red" id="baseline-pct">–</p><span>Walk-in clinic</span></div>
+            <div><p class="green" id="optimized-pct">–</p><span>WasteLess</span></div>
+            <div><p class="primary-text" id="reduction-pct">–</p><span>Reduction</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom row: vials + cohort table -->
+      <section class="bottom">
+        <div class="card" id="vials" data-page="vials">
+          <h2>Open vials</h2>
+          <div id="vial-list" class="vial-list"></div>
+        </div>
+
+        <div class="card" id="cohorts" data-page="cohorts">
+          <h2>Appointment cohorts</h2>
+          <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Time window</th>
+                <th>Booked</th>
+                <th>Expected</th>
+                <th>Vials</th>
+                <th>Utilization</th>
+              </tr>
+            </thead>
+            <tbody id="cohort-rows"></tbody>
+          </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========== MOBILE BOTTOM TABS (only visible on phones) ========== -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" data-tab="home"><span>🏠</span>Home</button>
+    <button class="tab" data-tab="vials"><span>🧪</span>Vials<b class="tab-badge hidden" id="tab-badge">0</b></button>
+    <button class="tab" data-tab="cohorts"><span>🗓️</span>Cohorts</button>
+    <button class="tab" data-tab="settings"><span>⚙️</span>Settings</button>
+  </nav>
+
+  <!-- Our own JavaScript. mock-data.js must load before script.js -->
+  <script src="mock-data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
