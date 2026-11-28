@@ -109,7 +109,8 @@ h2 { font-size: 15px; color: var(--primary); margin-bottom: 14px; }
 /* SVG icon buttons: "currentColor" in the SVG uses this colour */
 .icon-btn { display: grid; place-items: center; color: var(--primary); }
 .icon-btn svg { width: 22px; height: 22px; }
-.icon-btn:hover { color: var(--red); border-color: var(--red); }  /* red hint: you're leaving */
+.icon-btn:hover { color: var(--primary-light); border-color: var(--primary-light); }
+#logout:hover { color: var(--red); border-color: var(--red); }  /* red hint: you're leaving */
 
 .badge {
   position: absolute; top: -4px; right: -4px;
