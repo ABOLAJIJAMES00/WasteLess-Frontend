@@ -24,6 +24,16 @@ document.querySelector("#logout").addEventListener("click", () => {
 });
 
 
+// ================== ICONS ==================
+// Small "mini" icons from Heroicons (20 solid, MIT licence), used inside messages.
+const ICONS = {
+  warning: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clip-rule="evenodd"/></svg>`,
+  danger: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4.214 3.227a.75.75 0 0 0-1.156-.955 8.97 8.97 0 0 0-1.856 3.825.75.75 0 0 0 1.466.316 7.47 7.47 0 0 1 1.546-3.186ZM16.942 2.272a.75.75 0 0 0-1.157.955 7.47 7.47 0 0 1 1.547 3.186.75.75 0 0 0 1.466-.316 8.971 8.971 0 0 0-1.856-3.825Z"/><path fill-rule="evenodd" d="M10 2a6 6 0 0 0-6 6c0 1.887-.454 3.665-1.257 5.234a.75.75 0 0 0 .515 1.076 32.91 32.91 0 0 0 3.256.508 3.5 3.5 0 0 0 6.972 0 32.903 32.903 0 0 0 3.256-.508.75.75 0 0 0 .515-1.076A11.448 11.448 0 0 1 16 8a6 6 0 0 0-6-6Zm0 14.5a2 2 0 0 1-1.95-1.557 33.54 33.54 0 0 0 3.9 0A2 2 0 0 1 10 16.5Z" clip-rule="evenodd"/></svg>`,
+  done: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clip-rule="evenodd"/></svg>`,
+  expired: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22a.75.75 0 0 0-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 1 0 1.06 1.06L10 11.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L11.06 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L10 8.94 8.28 7.22Z" clip-rule="evenodd"/></svg>`
+};
+
+
 // ================== SETTINGS ==================
 // While the backend isn't ready, USE_MOCK = true shows the fake data from mock-data.js.
 // When the API works, change USE_MOCK to false and put the real address in API_URL.
@@ -217,20 +227,25 @@ function renderVials() {
 
     // Decide the card colour and message
     let cls = "";
-    let message = "";
+    let message = "";   // text under the card
+    let icon = "";      // which icon goes in front of it
     if (usedUp) {
       cls = "done used";
-      message = "✅ All doses used, no waste!";
+      message = "All doses used";
+      icon = ICONS.done;
     } else if (expired) {
       cls = "done";
-      message = `❌ Expired: ${v.doses_remaining} doses wasted`;
+      message = `Expired · ${v.doses_remaining} doses discarded`;
+      icon = ICONS.expired;
     } else if (hoursLeft < DANGER_HOURS) {
       cls = "danger";
-      message = "🚨 Call standby patients now!";
+      message = "Under 1 hour left. Call standby patients.";
+      icon = ICONS.danger;
       alerts.push(v);
     } else if (hoursLeft < WARNING_HOURS || v.status === "expiring_soon_fill_queue") {
       cls = "warning";
-      message = "⚠️ Expiring soon: fill the queue";
+      message = "Expiring soon. Fill the queue.";
+      icon = ICONS.warning;
       alerts.push(v);
     }
 
@@ -248,7 +263,7 @@ function renderVials() {
         <span>${v.doses_remaining} of ${v.doses_total} doses left</span>
         <button class="btn btn-small" data-index="${index}" ${usedUp || expired ? "disabled" : ""}>+1 dose given</button>
       </div>
-      ${message ? `<p class="vial-msg">${message}</p>` : ""}`;
+      ${message ? `<p class="vial-msg">${icon}<span>${message}</span></p>` : ""}`;
     list.appendChild(card);
   });
 
@@ -282,7 +297,7 @@ function showAlerts(alertVials) {
   const lines = alertVials.map(v =>
     `<strong>${v.vial_id}</strong> expires in ${formatTime(v.expiresAt - Date.now())} with ${v.doses_remaining} doses left`
   );
-  banner.innerHTML = "⚠️ " + lines.join(" &nbsp;•&nbsp; ") + ". Call walk-ins or standby patients.";
+  banner.innerHTML = ICONS.warning + "<span>" + lines.join(" · ") + ". Call walk-ins or standby patients.</span>";
   banner.classList.remove("hidden");
 }
 
@@ -296,11 +311,12 @@ document.querySelector("#bell").addEventListener("click", () => {
 // Every section has data-page="home" / "vials" / "cohorts" / "settings".
 // showPage() adds the class "off-page" to sections that don't belong to the chosen page,
 // and the CSS hides "off-page" sections.
-const PAGE_TITLES = {
-  home: "Home",
-  vials: "Open Vials",
-  cohorts: "Cohorts",
-  settings: "Settings"
+// Title and subtitle shown in the header for each page
+const PAGES = {
+  home:     { title: "Home",       subtitle: "Impact of cohort scheduling across your clinics" },
+  vials:    { title: "Open Vials", subtitle: "Opened multi-dose vials and time left before discard" },
+  cohorts:  { title: "Cohorts",    subtitle: "Today's appointment batches, sized to each vial" },
+  settings: { title: "Settings",   subtitle: "Simulation inputs sent to the optimizer" }
 };
 
 function showPage(pageName) {
@@ -311,7 +327,8 @@ function showPage(pageName) {
   document.querySelectorAll("[data-tab]").forEach(link => {
     link.classList.toggle("active", link.dataset.tab === pageName);
   });
-  document.querySelector("#page-title").textContent = PAGE_TITLES[pageName];
+  document.querySelector("#page-title").textContent = PAGES[pageName].title;
+  document.querySelector("#page-subtitle").textContent = PAGES[pageName].subtitle;
   window.scrollTo(0, 0);
 
   // Charts drawn while their tab was hidden have no size, so redraw them now
