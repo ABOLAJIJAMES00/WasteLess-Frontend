@@ -43,19 +43,19 @@
       <!-- Header -->
       <header class="header">
         <div>
-          <h1 id="page-title">Home</h1>
+          <h1><span id="page-title">Home</span> <span class="sample-badge hidden" id="sample-badge" title="Generated in the browser. Connect the backend to use the real optimizer.">Sample data</span></h1>
           <p class="tagline" id="page-subtitle"></p>
         </div>
         <div class="header-actions">
-          <button class="bell icon-btn" id="bell" title="Vials expiring soon" aria-label="Vials expiring soon">
+          <button class="header-btn icon-btn" id="bell" title="Vials expiring soon" aria-label="Vials expiring soon">
             <!-- Bell icon from Heroicons (MIT licence) -->
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M5.85 3.5a.75.75 0 0 0-1.117-1 9.719 9.719 0 0 0-2.348 4.876.75.75 0 0 0 1.479.248A8.219 8.219 0 0 1 5.85 3.5ZM19.267 2.5a.75.75 0 1 0-1.118 1 8.22 8.22 0 0 1 1.987 4.124.75.75 0 0 0 1.48-.248A9.72 9.72 0 0 0 19.266 2.5Z" />
               <path fill-rule="evenodd" d="M12 2.25A6.75 6.75 0 0 0 5.25 9v.75a8.217 8.217 0 0 1-2.119 5.52.75.75 0 0 0 .298 1.206c1.544.57 3.16.99 4.831 1.243a3.75 3.75 0 1 0 7.48 0 24.583 24.583 0 0 0 4.83-1.244.75.75 0 0 0 .298-1.205 8.217 8.217 0 0 1-2.118-5.52V9A6.75 6.75 0 0 0 12 2.25ZM9.75 18c0-.034 0-.067.002-.1a25.05 25.05 0 0 0 4.496 0l.002.1a2.25 2.25 0 1 1-4.5 0Z" clip-rule="evenodd" />
             </svg>
-            <span class="badge" id="bell-count">0</span>
+            <span class="badge hidden" id="bell-count">0</span>
           </button>
-          <button class="bell icon-btn" id="logout" title="Log out" aria-label="Log out">
+          <button class="header-btn icon-btn" id="logout" title="Log out" aria-label="Log out">
             <!-- Log-out icon from Heroicons (MIT licence) -->
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd" d="M16.5 3.75a1.5 1.5 0 0 1 1.5 1.5v13.5a1.5 1.5 0 0 1-1.5 1.5h-6a1.5 1.5 0 0 1-1.5-1.5V15a.75.75 0 0 0-1.5 0v3.75a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V5.25a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3V9A.75.75 0 1 0 9 9V5.25a1.5 1.5 0 0 1 1.5-1.5h6ZM5.78 8.47a.75.75 0 0 0-1.06 0l-3 3a.75.75 0 0 0 0 1.06l3 3a.75.75 0 0 0 1.06-1.06l-1.72-1.72H15a.75.75 0 0 0 0-1.5H4.06l1.72-1.72a.75.75 0 0 0 0-1.06Z" clip-rule="evenodd" />
@@ -66,9 +66,10 @@
 
       <!-- Alert banner: shown only when a vial is close to expiring -->
       <div class="alert hidden" id="alert-banner"></div>
+      <div class="alert hidden" id="error-banner" role="alert"></div>
 
       <!-- Simulation settings form -->
-      <section class="card form-card" id="settings" data-page="settings">
+      <section class="card" id="settings" data-page="settings">
         <h2>Simulation settings</h2>
         <form id="sim-form">
           <label>Region
@@ -96,12 +97,12 @@
           <label>Cost per vial ($)
             <input type="number" id="cost_per_vial_usd" value="4.5" min="0" step="0.1" />
           </label>
-          <button type="submit" class="btn">Run simulation</button>
+          <button type="submit" class="btn" id="run-btn">Run simulation</button>
         </form>
       </section>
 
       <!-- Stat cards -->
-      <section class="stats" id="impact" data-page="home">
+      <section class="stats" data-page="home">
         <div class="stat-card highlight">
           <div>
             <p class="stat-label">Doses saved</p>
@@ -122,7 +123,7 @@
           <div>
             <p class="stat-label">Money saved</p>
             <p class="stat-value" id="savings">–</p>
-            <p class="stat-sub">on vaccine purchases</p>
+            <p class="stat-sub">per month on vaccine purchases</p>
           </div>
           <span class="stat-icon blue"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 7.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5Z"/><path fill-rule="evenodd" d="M1.5 4.875C1.5 3.839 2.34 3 3.375 3h17.25c1.035 0 1.875.84 1.875 1.875v9.75c0 1.036-.84 1.875-1.875 1.875H3.375A1.875 1.875 0 0 1 1.5 14.625v-9.75ZM8.25 9.75a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 0 1-7.5 0ZM18.75 9a.75.75 0 0 0-.75.75v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75V9.75a.75.75 0 0 0-.75-.75h-.008ZM4.5 9.75A.75.75 0 0 1 5.25 9h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H5.25a.75.75 0 0 1-.75-.75V9.75Z" clip-rule="evenodd"/><path d="M2.25 18a.75.75 0 0 0 0 1.5c5.4 0 10.63.722 15.6 2.075 1.19.324 2.4-.558 2.4-1.82V18.75a.75.75 0 0 0-.75-.75H2.25Z"/></svg></span>
         </div>
@@ -137,52 +138,48 @@
       </section>
 
       <!-- Charts row -->
-      <section class="charts">
-        <div class="card chart-card" data-page="cohorts">
-          <div class="card-head">
-            <h2>Cohort plan: booked vs expected arrivals</h2>
-            <span class="muted">Today</span>
-          </div>
-          <div class="chart-box"><canvas id="cohort-chart"></canvas></div>
+      <div class="card" data-page="cohorts">
+        <div class="card-head">
+          <h2>Cohort plan: booked vs expected arrivals</h2>
+          <span class="muted">Today</span>
         </div>
+        <div class="chart-box"><canvas id="cohort-chart"></canvas></div>
+      </div>
 
-        <div class="card donut-card" data-page="home">
-          <h2>Vaccine wastage</h2>
-          <div class="chart-box small"><canvas id="wastage-chart"></canvas></div>
-          <div class="donut-stats">
-            <div><p class="red" id="baseline-pct">–</p><span>Walk-in clinic</span></div>
-            <div><p class="green" id="optimized-pct">–</p><span>WasteLess</span></div>
-            <div><p class="primary-text" id="reduction-pct">–</p><span>Reduction</span></div>
-          </div>
+      <div class="card" data-page="home">
+        <h2>Vaccine wastage</h2>
+        <div class="chart-box small"><canvas id="wastage-chart"></canvas></div>
+        <div class="wastage-stats">
+          <div><p class="red" id="baseline-pct">–</p><span>Walk-in clinic</span></div>
+          <div><p class="green" id="optimized-pct">–</p><span>WasteLess</span></div>
+          <div><p class="primary-text" id="reduction-pct">–</p><span>Reduction</span></div>
         </div>
-      </section>
+      </div>
 
       <!-- Bottom row: vials + cohort table -->
-      <section class="bottom">
-        <div class="card" id="vials" data-page="vials">
-          <h2>Open vials</h2>
-          <div id="vial-list" class="vial-list"></div>
-        </div>
+      <div class="card" id="vials" data-page="vials">
+        <h2>Open vials</h2>
+        <div id="vial-list" class="vial-list"></div>
+      </div>
 
-        <div class="card" id="cohorts" data-page="cohorts">
-          <h2>Appointment cohorts</h2>
-          <div class="table-wrap">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Time window</th>
-                <th>Booked</th>
-                <th>Expected</th>
-                <th>Vials</th>
-                <th>Utilization</th>
-              </tr>
-            </thead>
-            <tbody id="cohort-rows"></tbody>
-          </table>
-          </div>
+      <div class="card" id="cohorts" data-page="cohorts">
+        <h2>Appointment cohorts</h2>
+        <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Time window</th>
+              <th>Booked</th>
+              <th>Expected</th>
+              <th>Vials</th>
+              <th>Utilization</th>
+            </tr>
+          </thead>
+          <tbody id="cohort-rows"></tbody>
+        </table>
         </div>
-      </section>
+      </div>
 
     </main>
   </div>

@@ -43,12 +43,14 @@ On a computer you switch pages with the sidebar. On a phone you use the bottom t
 | `index.html` | Dashboard layout |
 | `style.css` | Dashboard styles. All colours are variables at the top. |
 | `script.js` | Dashboard logic: API call, stat cards, charts, countdowns, page switching |
-| `mock-data.js` | Fake API response used until the backend is ready |
+| `mock-data.js` | Small in-browser simulation that returns the API's JSON shape until the backend is ready |
 | `logo-icon.png`, `favicon.png` | Logo and browser tab icon |
 
 ## Connecting to the backend
 
-The dashboard expects the response of `POST /api/simulate` in the team's agreed JSON shape (`input`, `summary_metrics`, `open_vials`, `cohorts`). See `mock-data.js` for an example.
+The dashboard expects the response of `POST /api/simulate` in the team's agreed JSON shape (`input`, `summary_metrics`, `open_vials`, `cohorts`).
+
+Until then, `mock-data.js` produces that shape with a simple simulation: walk-in arrivals vs vial-sized booked groups, with no-shows and a standby list. It reacts to the Settings form, but it is only a stand-in for the real model in `optimizer.py`. A **Sample data** label shows in the header while it is in use.
 
 When the API is running, open `script.js` and change:
 
@@ -57,9 +59,9 @@ const USE_MOCK = false;
 const API_URL = "http://localhost:8000/api/simulate"; // your backend's address
 ```
 
-The backend must allow CORS from the page's origin.
+The backend must allow CORS from the page's origin. If the API can't be reached or returns an error, the dashboard shows the problem in a red banner instead of failing silently.
 
 ## Notes
 
 - **The login is a demo only.** It checks the form and saves the user in the browser (`localStorage` or `sessionStorage`). It is not real security. If the backend adds `POST /api/login`, replace the body of `logIn()` in `login.js`.
-- The impact numbers on the login page and in `mock-data.js` are sample simulation figures.
+- The impact numbers on the login page come from the same sample simulation (default settings).

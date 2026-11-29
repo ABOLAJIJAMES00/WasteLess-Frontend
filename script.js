@@ -35,7 +35,7 @@ const ICONS = {
 
 
 // ================== SETTINGS ==================
-// While the backend isn't ready, USE_MOCK = true shows the fake data from mock-data.js.
+// While the backend isn't ready, USE_MOCK = true uses mockSimulate() from mock-data.js.
 // When the API works, change USE_MOCK to false and put the real address in API_URL.
 const USE_MOCK = true;
 const API_URL = "http://localhost:8000/api/simulate";
@@ -54,10 +54,7 @@ let wastageChart = null;
 // ================== 1. GET THE DATA ==================
 async function getSimulation(inputs) {
   if (USE_MOCK) {
-    // Pretend the server answered. We copy the mock data and put the user's inputs in it.
-    const data = structuredClone(MOCK_DATA);
-    data.input = { ...data.input, ...inputs };
-    return data;
+    return mockSimulate(inputs);
   }
 
   // Real API call: send the inputs as JSON, get JSON back
@@ -67,7 +64,7 @@ async function getSimulation(inputs) {
     body: JSON.stringify(inputs)
   });
   if (!response.ok) {
-    throw new Error("Server error: " + response.status);
+    throw new Error(`The server answered with error ${response.status}.`);
   }
   return await response.json();
 }
@@ -103,12 +100,11 @@ function showSummary(data) {
     "$" + m.procurement_savings_usd.toLocaleString(undefined, { minimumFractionDigits: 2 });
   document.querySelector("#children").textContent = m.additional_children_immunized.toLocaleString();
   document.querySelector("#clinic-count").textContent =
-    `across ${data.input.num_clinics.toLocaleString()} clinics`;
+    `per month across ${data.input.num_clinics.toLocaleString()} clinics`;
 
   document.querySelector("#baseline-pct").textContent = m.baseline_wastage_pct + "%";
   document.querySelector("#optimized-pct").textContent = m.optimized_wastage_pct + "%";
   document.querySelector("#reduction-pct").textContent = drop + " pts";
-
 }
 
 
@@ -205,6 +201,11 @@ function startVials(openVials) {
   timerId = setInterval(renderVials, 1000);
 }
 
+// plural(1, "dose") -> "1 dose", plural(3, "dose") -> "3 doses"
+function plural(count, word) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
 // 5400000 ms -> "01:30:00"
 function formatTime(ms) {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
@@ -235,7 +236,7 @@ function renderVials() {
       icon = ICONS.done;
     } else if (expired) {
       cls = "done";
-      message = `Expired · ${v.doses_remaining} doses discarded`;
+      message = `Expired · ${plural(v.doses_remaining, "dose")} discarded`;
       icon = ICONS.expired;
     } else if (hoursLeft < DANGER_HOURS) {
       cls = "danger";
@@ -282,7 +283,9 @@ document.querySelector("#vial-list").addEventListener("click", event => {
 // ================== 7. ALERT BANNER + BELL ==================
 function showAlerts(alertVials) {
   const banner = document.querySelector("#alert-banner");
-  document.querySelector("#bell-count").textContent = alertVials.length;
+  const bellCount = document.querySelector("#bell-count");
+  bellCount.textContent = alertVials.length;
+  bellCount.classList.toggle("hidden", alertVials.length === 0);
 
   // Red number on the mobile "Vials" tab
   const tabBadge = document.querySelector("#tab-badge");
@@ -295,13 +298,13 @@ function showAlerts(alertVials) {
   }
 
   const lines = alertVials.map(v =>
-    `<strong>${v.vial_id}</strong> expires in ${formatTime(v.expiresAt - Date.now())} with ${v.doses_remaining} doses left`
+    `<strong>${v.vial_id}</strong> expires in ${formatTime(v.expiresAt - Date.now())} with ${plural(v.doses_remaining, "dose")} left`
   );
   banner.innerHTML = ICONS.warning + "<span>" + lines.join(" · ") + ". Call walk-ins or standby patients.</span>";
   banner.classList.remove("hidden");
 }
 
-// Clicking the bell scrolls to the vials section
+// Clicking the bell opens the Open Vials page
 document.querySelector("#bell").addEventListener("click", () => {
   showPage("vials");
 });
@@ -339,7 +342,7 @@ function showPage(pageName) {
 // The same click code works for the sidebar (computers) and the tab bar (phones)
 document.querySelectorAll(".nav, #tabbar").forEach(menu => {
   menu.addEventListener("click", event => {
-    // closest() finds the link even if you clicked the emoji inside it
+    // closest() finds the link even if you clicked the icon inside it
     const link = event.target.closest("[data-tab]");
     if (!link) return;
     event.preventDefault(); // stop href="#" from jumping the page
@@ -351,18 +354,43 @@ showPage("home"); // start on the Home tab
 
 
 // ================== 9. PUT IT ALL TOGETHER ==================
+function showError(message) {
+  const banner = document.querySelector("#error-banner");
+  if (!message) {
+    banner.classList.add("hidden");
+    return;
+  }
+  banner.innerHTML = ICONS.expired + `<span><strong>Couldn't run the simulation.</strong> ${message}</span>`;
+  banner.classList.remove("hidden");
+}
+
 async function runSimulation() {
+  const button = document.querySelector("#run-btn");
+  button.disabled = true;
+  button.textContent = "Running…";
+
   try {
     const data = await getSimulation(readForm());
+    showError(null);
     showSummary(data);
     showCharts(data);
     showCohorts(data.cohorts);
     startVials(data.open_vials);
   } catch (error) {
-    alert("Could not load the simulation: " + error.message);
+    // fetch() throws a TypeError when it can't reach the server at all
+    const message = error instanceof TypeError
+      ? `The backend isn't reachable at ${API_URL}. Check that it is running.`
+      : error.message;
+    showError(message);
     console.error(error);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Run simulation";
   }
 }
+
+// Show a "Sample data" label while we're not using the real API
+document.querySelector("#sample-badge").classList.toggle("hidden", !USE_MOCK);
 
 // When the form is submitted, stop the page reloading and run the simulation
 document.querySelector("#sim-form").addEventListener("submit", event => {

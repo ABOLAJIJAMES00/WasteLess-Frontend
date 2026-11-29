@@ -7,6 +7,14 @@ if (localStorage.getItem("wasteless_user") || sessionStorage.getItem("wasteless_
   window.location.href = "index.html";
 }
 
+// ---------- 0. Impact numbers on the left panel ----------
+// Same sample simulation the dashboard uses, with its default settings
+const sample = mockSimulate(DEFAULT_INPUTS).summary_metrics;
+document.querySelector("#stat-wastage").textContent =
+  (sample.baseline_wastage_pct - sample.optimized_wastage_pct).toFixed(1) + " pts";
+document.querySelector("#stat-doses").textContent = sample.doses_saved.toLocaleString();
+document.querySelector("#stat-savings").textContent = "$" + Math.round(sample.procurement_savings_usd).toLocaleString();
+
 const form = document.querySelector("#login-form");
 const emailInput = document.querySelector("#email");
 const passwordInput = document.querySelector("#password");

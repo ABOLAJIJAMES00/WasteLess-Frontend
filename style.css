@@ -99,10 +99,21 @@ h2 { font-size: 15px; color: var(--primary); margin-bottom: 14px; }
 
 .header { display: flex; justify-content: space-between; align-items: center; }
 .header-actions { display: flex; gap: 10px; }
+.sample-badge {
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: middle;
+  margin-left: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  cursor: help;
+}
 .header h1 { color: var(--primary); font-size: 26px; }
 .tagline { color: var(--muted); font-size: 14px; }
 
-.bell {
+.header-btn {
   position: relative;
   background: var(--card);
   border: 1px solid var(--border);
@@ -202,19 +213,17 @@ h2 { font-size: 15px; color: var(--primary); margin-bottom: 14px; }
 .stat-icon.mint  { background: var(--green-soft); color: var(--green); }
 
 /* ===== Charts ===== */
-.charts { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; }
 .card-head { display: flex; justify-content: space-between; }
 .chart-box { position: relative; height: 280px; }
 .chart-box.small { height: 190px; }
-.donut-stats { display: flex; justify-content: space-around; text-align: center; margin-top: 14px; }
-.donut-stats p { font-size: 20px; font-weight: 700; }
-.donut-stats span { font-size: 12px; color: var(--muted); }
+.wastage-stats { display: flex; justify-content: space-around; text-align: center; margin-top: 14px; }
+.wastage-stats p { font-size: 20px; font-weight: 700; }
+.wastage-stats span { font-size: 12px; color: var(--muted); }
 .red { color: var(--red); }
 .green { color: var(--green); }
 .primary-text { color: var(--primary); }
 
 /* ===== Bottom row ===== */
-.bottom { display: grid; grid-template-columns: 1fr 2fr; gap: 18px; }
 
 /* Vial countdown cards */
 /* Cards sit side by side when there's room, and stack on phones */
@@ -261,7 +270,6 @@ h2 { font-size: 15px; color: var(--primary); margin-bottom: 14px; }
 /* ===== Smaller screens ===== */
 @media (max-width: 1100px) {
   .stats { grid-template-columns: repeat(2, 1fr); }
-  .charts, .bottom { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
@@ -283,9 +291,6 @@ h2 { font-size: 15px; color: var(--primary); margin-bottom: 14px; }
 /* ===== Pages =====
    Only the current page's sections are shown, on every screen size. */
 .off-page { display: none !important; }
-
-/* The cards inside these wrappers each sit full-width on their own page */
-.charts, .bottom { display: contents; }
 
 /* ===== Mobile bottom tab bar (hidden on big screens) ===== */
 .tabbar {
